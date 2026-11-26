@@ -80,8 +80,96 @@ code generators (`runtime/codegen/javascript.js` and `pseudocode.js`).
 
 Visiting any URL with `?teacher=1` once sets a session flag
 (`sessionStorage['eventlab.teacher']`) that persists for the rest of the
-browser session without needing the query string on every page. See
-`src/app/AppContext.jsx`.
+browser session without needing the query string on every page (a "Teacher
+mode" badge appears in the top bar as confirmation). It currently does one
+thing: it unlocks a challenge's reference solution immediately, instead of
+requiring the student to work through every hint first. Use it to pull up a
+worked solution on a projector mid-lesson without clicking through hints you
+don't need. See `src/app/AppContext.jsx` and `src/pages/ChallengePage.jsx`.
+
+## Teaching notes (for a teacher new to this course)
+
+You don't need a programming background to teach this — the course is built
+so the editor itself demonstrates the ideas. These are the places students
+reliably get stuck, in the order the lessons introduce them, with the tool
+built in to show rather than just tell.
+
+**The big idea to land before anything else (Lesson 1).** Students arrive
+assuming all code runs top to bottom and finishes. The whole course rests on
+breaking that: an event-driven program does *nothing* until something
+happens, then runs a short burst of code, then goes back to waiting. If that
+doesn't land, everything after it (queue, handlers, state) will feel like
+arbitrary rules rather than consequences of that one idea.
+
+**Event sources vs. event data (Lessons 2 and 4) get confused with each
+other.** An event *source* is what raised it (a button, the keyboard, a
+timer); event *data* is the extra information that one event brought with it
+(a slider's new value, which key was pressed) — and it's only readable
+*inside the handler for that specific event*, not afterwards. Compare that
+to a component's own current state (Lesson 1 and the `if bulb1 on` style of
+check), which can be read any time. Students often reach for event data when
+they actually want a stored variable, or vice versa.
+
+**The event queue and FIFO ordering (Lesson 5) is easiest shown, not
+explained.** In Build, add two or three input components, set Speed to
+**Step**, press Run, then click several things quickly. Use **Next event**
+to pull one event off the queue at a time and watch the Queue panel's
+`back ··· front` display empty out in the order things were clicked —
+first in, first out. Turn on **Explain this** underneath the queue panel for
+a plain-English caption of each step; it's a good thing to leave on the
+first time you demonstrate this live.
+
+**"Run to completion" and blocking (Lesson 9) is the one that produces the
+most confused faces, and also the best demo.** EventLab's handlers run to
+completion before the next one starts — nothing is pre-emptible. Lesson 9's
+own demo and Challenge 10 ("Fix the frozen app") put a deliberately slow
+"busy work" block in a handler so the whole stage visibly locks up
+(`Not responding — a handler is busy for another N s`) until it finishes. If
+you want to go further live: turn on "Show every mouse move" in the Log tab
+and move the mouse over the stage with a slow handler running — you'll fill
+the queue with a visible backlog, which is the glossary's **event storm**
+made concrete.
+
+**Several handlers for the same event (Lesson 7) run in a fixed order** —
+the order they were added in, not a random one — and that only matters once
+two handlers touch the same piece of state. This is a short lesson but worth
+pausing on, since "does order matter?" is a reasonable question for
+students who've only ever seen one handler per event so far.
+
+**A few Blockly-specific stumbles are near-universal on day one**, not
+conceptual gaps: a block dropdown reading `(add a slider)` means no such
+component exists on the stage yet — add it first, the block will pick it up
+automatically; the whole workspace goes read-only with an on-screen banner
+while a program is running (press **Stop** to edit again); and a block left
+loose on the canvas, not snapped under a `when` block, never runs — it just
+sits there looking identical to one that does. All three are visible in the
+editor itself; point students at the message rather than fixing it for them.
+
+**Differentiating Core vs. Stretch.** Every one of the 13 challenges has a
+Core path and an optional Stretch task; nothing is locked, and the
+recommended order is not mandatory. For Level 2 Foundation, Core challenges
+across all 11 lessons are a reasonable complete course. For Level 3 BTEC or
+T-Level, treat the Stretch tasks as the expected ceiling, not a bonus for
+early finishers — several (e.g. the Lesson 6 click-counter stretch, or the
+Lesson 11 capstone, Challenge 13 "Build your own") need real design
+decisions, not just more blocks.
+
+**Checking understanding without marking code.** The Report page is built
+for this: it prompts students to *explain what happens, in order* for each
+challenge they've completed (in their own words, not generated), two
+reflection questions specifically about event sources and about a time the
+event queue surprised them, and a write-up of their own Challenge 13
+project with its generated code attached. It's designed to be printed or
+saved as a PDF for submission — a reasonable end-of-topic checkpoint or
+portfolio piece without you needing to read every student's blocks.
+
+**The course's own vocabulary is in `src/content/glossary.js`** (also
+rendered on the Help page) — event, event source, handler, callback,
+register, event data, event loop, event queue, FIFO, run to completion,
+polling, asynchronous, blocking, state, variable, timer, message, broadcast,
+event storm. Introducing these terms in this order roughly follows the
+lesson sequence, so it doubles as a vocabulary-introduction checklist if
+you're planning lessons ahead of the built-in content.
 
 ## Decisions on record
 
